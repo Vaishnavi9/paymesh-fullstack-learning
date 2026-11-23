@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayMesh — schema and Java mapping</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:18px Arial,sans-serif}header,main,footer{max-width:1440px;margin:auto;padding:24px}h1{font-size:30px;margin:0 0 10px}p{line-height:1.5}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}button,a{color:inherit}button,.download{font:inherit;background:white;border:1px solid #111;padding:10px 14px;cursor:pointer;text-decoration:none}button[aria-current=true]{background:#111;color:#fff}img{width:100%;height:auto;border:1px solid #bbb}aside{border-left:3px solid #111;padding-left:16px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}body.focus header,body.focus footer,body.focus .notes{display:none}body.focus main{max-width:none;padding:0}body.focus img{border:none;width:100vw;height:100vh;object-fit:contain}body.focus .actions{position:fixed;right:10px;bottom:10px;background:white;padding:4px}body.focus .download{display:none}@media print{header nav,.actions,footer{display:none}main,header{padding:0}img{border:0}}
+</style>
+<header><h1>PayMesh: schema → Java mapping</h1><p>Eight tables in a separate practice database. Learn one table and one annotation at a time.</p>
+<aside>PostgreSQL: paymesh_mapping_lab, schema paymesh_mapping. DDL, sample rows and constraint checks executed. Java mappings and MongoDB projection remain exercises.</aside>
+<nav id="nav"></nav></header>
+<main><div class="notes"><h2 id="title"></h2><p>Use the full ERD for orientation, then open an individual table to make the columns readable on video.</p></div><img id="diagram" alt="PayMesh schema diagram"><div class="actions"><a class="download" id="png" download>Download PNG</a><a class="download" id="svg" download>Download SVG</a><button id="focus">Focus diagram</button></div></main>
+<footer><a href="RECORDING-SCRIPT.md">Recording script and annotation checkpoints</a> · <a href="../../practice-db/payment-gateway/README.md">Database setup and guarantees</a><p>Created 20 November 2026. Existing application sources and databases are unchanged; the new practice database contains fictional rows.</p></footer>
+<script>
+const slides=[["01-payment-gateway-erd", "Complete payment gateway ERD"], ["02-merchants", "merchants"], ["03-currencies", "currencies"], ["04-merchant-profiles", "merchant_profiles"], ["05-merchant-currencies", "merchant_currencies"], ["06-payments", "payments"], ["07-payment-attempts", "payment_attempts"], ["08-refunds", "refunds"], ["09-outbox-events", "outbox_events"], ["10-first-relationship", "Start here: merchant to payments"], ["11-annotation-roadmap", "Annotation learning roadmap"], ["12-mongo-next", "MongoDB mapping: future exercise"]];let current=0;const el=id=>document.getElementById(id);
+function render(i){current=i;const[s,t]=slides[i];el('title').textContent=t;el('diagram').src=s+'.png';el('diagram').alt=t;el('png').href=s+'.png';el('svg').href=s+'.svg';document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-current',String(n===i)));location.hash=s}
+slides.forEach(([s,t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>render(i);el('nav').append(b)});
+el('focus').onclick=()=>{document.body.classList.toggle('focus');el('focus').textContent=document.body.classList.contains('focus')?'Exit focus':'Focus diagram'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('focus');el('focus').textContent='Focus diagram'}if(e.key==='ArrowRight')render(Math.min(current+1,slides.length-1));if(e.key==='ArrowLeft')render(Math.max(current-1,0))});
+render(Math.max(slides.findIndex(([s])=>s===location.hash.slice(1)),0));
+</script></html>

@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Persistence context",
+    "file": "01-persistence-context"
+  },
+  {
+    "title": "persist: make a new entity managed",
+    "file": "02-persist"
+  },
+  {
+    "title": "Dirty checking: detect a managed change",
+    "file": "03-dirty-checking"
+  },
+  {
+    "title": "flush: send pending changes as SQL",
+    "file": "04-flush"
+  },
+  {
+    "title": "commit: complete the database transaction",
+    "file": "05-commit"
+  },
+  {
+    "title": "rollback: discard this transaction's database changes",
+    "file": "06-rollback"
+  },
+  {
+    "title": "First-level cache: one context, one managed identity",
+    "file": "07-first-level-cache"
+  },
+  {
+    "title": "Second-level cache: reuse entity state across contexts",
+    "file": "08-second-level-cache"
+  },
+  {
+    "title": "Query cache: reuse the result of a query",
+    "file": "09-query-cache"
+  }
+]

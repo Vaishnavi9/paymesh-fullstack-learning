@@ -1,0 +1,431 @@
+[
+  {
+    "name": "merchants",
+    "title": "Who accepts the payment?",
+    "fields": [
+      {
+        "name": "merchant_id",
+        "sql": "uuid PRIMARY KEY",
+        "java": "UUID merchantId",
+        "role": "PK"
+      },
+      {
+        "name": "merchant_code",
+        "sql": "varchar(20) NOT NULL UNIQUE",
+        "java": "String merchantCode",
+        "role": "UQ"
+      },
+      {
+        "name": "display_name",
+        "sql": "varchar(80) NOT NULL",
+        "java": "String displayName",
+        "role": ""
+      },
+      {
+        "name": "status",
+        "sql": "varchar(16) NOT NULL DEFAULT 'ACTIVE'",
+        "java": "MerchantStatus status",
+        "role": ""
+      },
+      {
+        "name": "created_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant createdAt",
+        "role": ""
+      }
+    ],
+    "checks": [
+      "CHECK (status IN ('ACTIVE', 'PAUSED'))",
+      "CHECK (btrim(display_name) <> '')"
+    ],
+    "notes": [
+      "One merchant can own many payments.",
+      "merchant_code is a readable unique business identifier.",
+      "Mapping: @Entity, @Table, @Id, @Column, @Enumerated(STRING)."
+    ]
+  },
+  {
+    "name": "currencies",
+    "title": "A small reference / lookup table",
+    "fields": [
+      {
+        "name": "currency_code",
+        "sql": "varchar(3) PRIMARY KEY",
+        "java": "String currencyCode",
+        "role": "PK"
+      },
+      {
+        "name": "display_name",
+        "sql": "varchar(64) NOT NULL",
+        "java": "String displayName",
+        "role": ""
+      },
+      {
+        "name": "minor_units",
+        "sql": "smallint NOT NULL",
+        "java": "short minorUnits",
+        "role": ""
+      }
+    ],
+    "checks": [
+      "CHECK (currency_code ~ '^[A-Z]{3}$')",
+      "CHECK (minor_units BETWEEN 0 AND 3)"
+    ],
+    "notes": [
+      "EUR: 2 minor units; 1000 means EUR 10.00. JPY: 0; 1000 means JPY 1000.",
+      "These rows are curated reference data; minor_units is not a conversion rate.",
+      "Mapping: @Entity with a String @Id. No generated identifier is needed."
+    ]
+  },
+  {
+    "name": "merchant_profiles",
+    "title": "Optional one-to-one details",
+    "fields": [
+      {
+        "name": "merchant_id",
+        "sql": "uuid PRIMARY KEY REFERENCES paymesh_mapping.merchants(merchant_id)",
+        "java": "Merchant merchant",
+        "role": "PK / FK"
+      },
+      {
+        "name": "legal_name",
+        "sql": "varchar(120) NOT NULL",
+        "java": "String legalName",
+        "role": ""
+      },
+      {
+        "name": "country_code",
+        "sql": "varchar(2) NOT NULL",
+        "java": "String countryCode",
+        "role": ""
+      },
+      {
+        "name": "support_email",
+        "sql": "varchar(120)",
+        "java": "String supportEmail",
+        "role": "NULL"
+      }
+    ],
+    "checks": [
+      "CHECK (country_code ~ '^[A-Z]{2}$')"
+    ],
+    "notes": [
+      "The primary key is also a foreign key: at most one profile per merchant.",
+      "A merchant may have no profile; every profile must have one merchant.",
+      "Mapping later: @OneToOne + @MapsId. This split is a teaching choice."
+    ]
+  },
+  {
+    "name": "merchant_currencies",
+    "title": "Many-to-many through an explicit link",
+    "fields": [
+      {
+        "name": "merchant_id",
+        "sql": "uuid NOT NULL REFERENCES paymesh_mapping.merchants(merchant_id)",
+        "java": "Merchant merchant",
+        "role": "PK / FK"
+      },
+      {
+        "name": "currency_code",
+        "sql": "varchar(3) NOT NULL REFERENCES paymesh_mapping.currencies(currency_code)",
+        "java": "Currency currency",
+        "role": "PK / FK"
+      },
+      {
+        "name": "enabled_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant enabledAt",
+        "role": ""
+      }
+    ],
+    "checks": [
+      "PRIMARY KEY (merchant_id, currency_code)"
+    ],
+    "notes": [
+      "The pair is unique; merchant_id alone and currency_code alone can repeat.",
+      "enabled_at belongs to the relationship, so use a link entity.",
+      "Mapping later: @EmbeddedId + two @MapsId / @ManyToOne associations."
+    ]
+  },
+  {
+    "name": "payments",
+    "title": "One payment request and its current state",
+    "fields": [
+      {
+        "name": "payment_id",
+        "sql": "uuid PRIMARY KEY",
+        "java": "UUID paymentId",
+        "role": "PK"
+      },
+      {
+        "name": "merchant_id",
+        "sql": "uuid NOT NULL REFERENCES paymesh_mapping.merchants(merchant_id)",
+        "java": "Merchant merchant",
+        "role": "FK"
+      },
+      {
+        "name": "currency_code",
+        "sql": "varchar(3) NOT NULL REFERENCES paymesh_mapping.currencies(currency_code)",
+        "java": "Currency currency",
+        "role": "FK"
+      },
+      {
+        "name": "merchant_reference",
+        "sql": "varchar(80) NOT NULL",
+        "java": "String merchantReference",
+        "role": ""
+      },
+      {
+        "name": "idempotency_key",
+        "sql": "varchar(64) NOT NULL",
+        "java": "String idempotencyKey",
+        "role": ""
+      },
+      {
+        "name": "request_fingerprint",
+        "sql": "char(64) NOT NULL",
+        "java": "String requestFingerprint",
+        "role": ""
+      },
+      {
+        "name": "amount_minor",
+        "sql": "bigint NOT NULL",
+        "java": "long amountMinor",
+        "role": ""
+      },
+      {
+        "name": "status",
+        "sql": "varchar(16) NOT NULL DEFAULT 'CREATED'",
+        "java": "PaymentStatus status",
+        "role": ""
+      },
+      {
+        "name": "version",
+        "sql": "bigint NOT NULL DEFAULT 0",
+        "java": "long version",
+        "role": ""
+      },
+      {
+        "name": "created_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant createdAt",
+        "role": ""
+      },
+      {
+        "name": "updated_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant updatedAt",
+        "role": ""
+      }
+    ],
+    "checks": [
+      "UNIQUE (merchant_id, idempotency_key)",
+      "CHECK (idempotency_key ~ '^[A-Za-z0-9._:-]{1,64}$')",
+      "CHECK (request_fingerprint ~ '^[0-9a-f]{64}$')",
+      "CHECK (amount_minor > 0)",
+      "CHECK (version >= 0)",
+      "CHECK (status IN ('CREATED', 'AUTHORIZED', 'CAPTURED', 'FAILED', 'CANCELLED'))"
+    ],
+    "notes": [
+      "amount_minor is a value on the payment, not a separate entity/table.",
+      "UUIDs are supplied by the caller. version is reserved for a later @Version lesson.",
+      "Unique key prevents duplicate rows; replay and fingerprint comparison need application logic."
+    ]
+  },
+  {
+    "name": "payment_attempts",
+    "title": "One provider call, not another payment",
+    "fields": [
+      {
+        "name": "attempt_id",
+        "sql": "uuid PRIMARY KEY",
+        "java": "UUID attemptId",
+        "role": "PK"
+      },
+      {
+        "name": "payment_id",
+        "sql": "uuid NOT NULL REFERENCES paymesh_mapping.payments(payment_id)",
+        "java": "Payment payment",
+        "role": "FK"
+      },
+      {
+        "name": "attempt_no",
+        "sql": "integer NOT NULL",
+        "java": "int attemptNo",
+        "role": ""
+      },
+      {
+        "name": "provider",
+        "sql": "varchar(16) NOT NULL",
+        "java": "Provider provider",
+        "role": ""
+      },
+      {
+        "name": "provider_reference",
+        "sql": "varchar(100)",
+        "java": "String providerReference",
+        "role": "NULL"
+      },
+      {
+        "name": "status",
+        "sql": "varchar(16) NOT NULL DEFAULT 'PENDING'",
+        "java": "AttemptStatus status",
+        "role": ""
+      },
+      {
+        "name": "failure_code",
+        "sql": "varchar(64)",
+        "java": "String failureCode",
+        "role": "NULL"
+      },
+      {
+        "name": "created_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant createdAt",
+        "role": ""
+      },
+      {
+        "name": "completed_at",
+        "sql": "timestamptz",
+        "java": "Instant completedAt",
+        "role": "NULL"
+      }
+    ],
+    "checks": [
+      "UNIQUE (payment_id, attempt_no)",
+      "UNIQUE (provider, provider_reference)",
+      "CHECK (attempt_no > 0)",
+      "CHECK (provider IN ('STRIPE', 'ADYEN', 'PAYPAL'))",
+      "CHECK (status IN ('PENDING', 'SUCCEEDED', 'FAILED'))"
+    ],
+    "notes": [
+      "One payment may have zero or many attempts; each attempt has exactly one payment.",
+      "Provider references are scoped by provider; multiple null references are allowed.",
+      "Mapping: @ManyToOne on this table. Optional @OneToMany(mappedBy=\"payment\") on Payment."
+    ]
+  },
+  {
+    "name": "refunds",
+    "title": "A separate operation against a payment",
+    "fields": [
+      {
+        "name": "refund_id",
+        "sql": "uuid PRIMARY KEY",
+        "java": "UUID refundId",
+        "role": "PK"
+      },
+      {
+        "name": "payment_id",
+        "sql": "uuid NOT NULL REFERENCES paymesh_mapping.payments(payment_id)",
+        "java": "Payment payment",
+        "role": "FK"
+      },
+      {
+        "name": "idempotency_key",
+        "sql": "varchar(64) NOT NULL",
+        "java": "String idempotencyKey",
+        "role": ""
+      },
+      {
+        "name": "amount_minor",
+        "sql": "bigint NOT NULL",
+        "java": "long amountMinor",
+        "role": ""
+      },
+      {
+        "name": "status",
+        "sql": "varchar(16) NOT NULL DEFAULT 'REQUESTED'",
+        "java": "RefundStatus status",
+        "role": ""
+      },
+      {
+        "name": "version",
+        "sql": "bigint NOT NULL DEFAULT 0",
+        "java": "long version",
+        "role": ""
+      },
+      {
+        "name": "created_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant createdAt",
+        "role": ""
+      }
+    ],
+    "checks": [
+      "UNIQUE (payment_id, idempotency_key)",
+      "CHECK (amount_minor > 0)",
+      "CHECK (version >= 0)",
+      "CHECK (status IN ('REQUESTED', 'SUCCEEDED', 'FAILED'))"
+    ],
+    "notes": [
+      "Refund currency is inherited through payment_id; there is no second currency column.",
+      "A foreign key does NOT stop the total refunded amount exceeding the payment.",
+      "Later lesson: serialize checks and refund reservations for a payment in one transaction."
+    ]
+  },
+  {
+    "name": "outbox_events",
+    "title": "A durable event waiting for delivery",
+    "fields": [
+      {
+        "name": "event_id",
+        "sql": "uuid PRIMARY KEY",
+        "java": "UUID eventId",
+        "role": "PK"
+      },
+      {
+        "name": "payment_id",
+        "sql": "uuid NOT NULL REFERENCES paymesh_mapping.payments(payment_id)",
+        "java": "Payment payment",
+        "role": "FK"
+      },
+      {
+        "name": "event_type",
+        "sql": "varchar(80) NOT NULL",
+        "java": "String eventType",
+        "role": ""
+      },
+      {
+        "name": "payload",
+        "sql": "jsonb NOT NULL",
+        "java": "JSON mapping decided later",
+        "role": ""
+      },
+      {
+        "name": "status",
+        "sql": "varchar(16) NOT NULL DEFAULT 'PENDING'",
+        "java": "OutboxStatus status",
+        "role": ""
+      },
+      {
+        "name": "publish_attempts",
+        "sql": "integer NOT NULL DEFAULT 0",
+        "java": "int publishAttempts",
+        "role": ""
+      },
+      {
+        "name": "created_at",
+        "sql": "timestamptz NOT NULL DEFAULT now()",
+        "java": "Instant createdAt",
+        "role": ""
+      },
+      {
+        "name": "published_at",
+        "sql": "timestamptz",
+        "java": "Instant publishedAt",
+        "role": "NULL"
+      }
+    ],
+    "checks": [
+      "CHECK (jsonb_typeof(payload) = 'object')",
+      "CHECK (publish_attempts >= 0)",
+      "CHECK (status IN ('PENDING', 'PUBLISHED', 'DEAD'))",
+      "CHECK ((status = 'PUBLISHED' AND published_at IS NOT NULL) OR (status <> 'PUBLISHED' AND published_at IS NULL))"
+    ],
+    "notes": [
+      "Save the payment change and event in one database transaction in a later lesson.",
+      "The same event_type can occur again. event_id identifies this occurrence.",
+      "A relay can publish twice after a crash; consumers still need idempotency."
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "01-payment-gateway-erd",
+    "title": "Complete payment gateway ERD"
+  },
+  {
+    "file": "02-merchants",
+    "title": "merchants"
+  },
+  {
+    "file": "03-currencies",
+    "title": "currencies"
+  },
+  {
+    "file": "04-merchant-profiles",
+    "title": "merchant_profiles"
+  },
+  {
+    "file": "05-merchant-currencies",
+    "title": "merchant_currencies"
+  },
+  {
+    "file": "06-payments",
+    "title": "payments"
+  },
+  {
+    "file": "07-payment-attempts",
+    "title": "payment_attempts"
+  },
+  {
+    "file": "08-refunds",
+    "title": "refunds"
+  },
+  {
+    "file": "09-outbox-events",
+    "title": "outbox_events"
+  },
+  {
+    "file": "10-first-relationship",
+    "title": "Start here: merchant to payments"
+  },
+  {
+    "file": "11-annotation-roadmap",
+    "title": "Annotation learning roadmap"
+  },
+  {
+    "file": "12-mongo-next",
+    "title": "MongoDB mapping: future exercise"
+  }
+]
