@@ -5,7 +5,7 @@ Hands-on Java/Spring Boot/PostgreSQL and React/TypeScript practice, built one sm
 ## Projects
 
 - [`backend/`](backend/): Spring Boot merchant APIs, JPA mapping, PostgreSQL query practice, and the earlier JDBC payment-acceptance/outbox exercise. Optional SQS and Kafka configuration is retained.
-- [`frontend/`](frontend/): a React + TypeScript + Vite starter with the merchant HTTP function and response types being implemented. The merchant list and infinite-scrolling interface are not connected yet.
+- [`frontend/`](frontend/): React + TypeScript merchant loading with ACTIVE/PAUSED selection, automatic requests through an effect, manual reload, loading/error/empty states, and a styled table. The API helper accepts a cursor; appending subsequent windows in the UI is still a future exercise.
 - [`backend/practice-db/payment-gateway/`](backend/practice-db/payment-gateway/): SQL schema and fictional seed data, including 10,000 additional merchants.
 - [`backend/diagrams/`](backend/diagrams/): schema and persistence-context study diagrams. Some lesson notes describe earlier checkpoints; use the current Java source and the endpoint contract below for current behavior.
 
@@ -56,7 +56,7 @@ curl 'http://127.0.0.1:18080/api/v1/merchants/scroll?status=ACTIVE'
 
 The earlier payment-acceptance exercise uses separate profiles and SQL. See [`backend/README.md`](backend/README.md); it is not the merchant mapping database setup. AWS credentials, authentication and production authorization are not provided by this repository.
 
-## Run the frontend starter
+## Run the frontend learning checkpoint
 
 ```sh
 cd frontend
@@ -64,7 +64,9 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The starter screen runs independently of the merchant API. Our next exercises are to verify the development proxy, fix the API/type wiring, fetch a first window, and display it before adding more-results behavior.
+Open the URL printed by Vite. With the merchant backend running, the screen requests PAUSED merchants initially. Changing ACTIVE/PAUSED triggers another request. The Load merchants button increments a reload counter so the same effect can fetch again without changing the status. A load replaces the currently displayed batch.
+
+This is the learner's source checkpoint, including unfinished exercises and diagnostic console messages. Effect cleanup currently only logs; it does not cancel or ignore outdated requests. Some component tests still describe earlier versions of the screen. See [`CHECKPOINT.md`](CHECKPOINT.md) before relying on the build or test commands.
 
 Configuration responsibilities:
 

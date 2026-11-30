@@ -1,31 +1,50 @@
-# Learning checkpoint — 23 November 2026
+# Learning checkpoint — 30 November 2026
 
-This is a source snapshot of the learner's current projects. Application code is preserved as written; publication preparation does not silently complete the exercises.
+This publication preserves the learner's current frontend application code and exercise files. It does not silently complete or repair those exercises. The backend source is unchanged by this frontend checkpoint.
 
-## Implemented and observed
+## Implemented
 
-- The Spring merchant controller includes detail, optional-filter pagination, search and keyset scrolling endpoints.
-- A read-only request to the running local backend's `/api/v1/merchants/scroll?status=ACTIVE` returned HTTP 200, 50 merchants, `hasNext: true` and a next cursor during preparation.
-- The React/Vite starter is present. A merchant fetch function and response-type exercise have been started.
-- The SQL files contain generated fictional practice records, not a database export.
+- App owns the selected ACTIVE/PAUSED status and passes it to MerchantList.
+- The API helper builds /api/v1/merchants/scroll requests with URLSearchParams, reports unsuccessful HTTP statuses, and returns parsed JSON. Its optional cursor becomes afterName and afterId.
+- MerchantList stores merchants, loading, error, successful-load and manual reload state. An effect reacts to the status or reload-counter changing.
+- MerchantTable receives the array through props and renders keyed rows with the existing CSS. Container scrolling displays already-loaded rows.
+- Plain JavaScript/TypeScript and HTML practice files, Vitest configuration, and existing test exercises are included.
 
-## Frontend work still in progress
+## Observed in the learning session
 
-At the source checkpoint, the following are deliberate next debugging exercises, not working behavior:
+The learner reported these observations while running the existing local app:
 
-1. The merchant type is declared as `Merchnat`, while the window type refers to `Merchant`.
-2. The type file is at `src/features/types.ts`, but the API file imports `../api/types`; that path does not resolve to the type file.
-3. The request path is `/api/merchants/scroll`, but the backend path includes `/v1`: `/api/v1/merchants/scroll`.
-4. The development proxy has been added. Its target is written as `http://127.0.01:18080`; use the explicit address `http://127.0.0.1:18080` in the connection exercise and verify the request in the browser. The proxy path still requires the corrected endpoint path above.
-5. The starter `App.tsx` does not yet consume or display merchants. Loading/error states, cursor requests and infinite scrolling are later exercises.
-6. A TypeScript return annotation does not validate untrusted JSON at runtime; response validation remains a later step.
+- A merchant request returned HTTP 200 and a merchant array.
+- DevTools Offline produced the friendly error message. Returning online and retrying cleared the error and loaded merchants again.
+- Changing the selected status caused a new request while the reload counter stayed unchanged. Clicking Load merchants incremented that counter.
+- Console output showed Before request, Effect continues, then Response received. The inner async loader suspended at await while the effect callback continued.
+- The previous effect's cleanup log appeared before the next effect setup.
 
-These limitations are visible so the repository is not mistaken for a completed production application. The active learning folders were not changed while preparing this publication.
+These are learner-reported manual observations, not newly executed automated tests or a fresh-checkout end-to-end verification by the publishing process.
 
-## Checks
+## Work remaining
 
-- Frontend application type check: **failed** with two errors, the unresolved type import and the undefined `Merchant` name described above. The frontend production build is not passing at this checkpoint.
-- Backend Java and test sources: **compiled** with release target 21 on the locally installed JDK 25.
-- Backend default Maven suite: **44 tests, 10 errors, 13 skipped** (21 passed). The ten errors are in `Part4BoundaryTest`: its application context tries to initialize JPA/Hibernate against a mocked DataSource without a real JDBC connection. The existing mock-based test setup needs to be adapted to the JPA additions; this is not evidence of a successful integration test.
-- The live PostgreSQL and Kafka suites were **not enabled**. They are opt-in and distinct from the mocked-boundary tests.
-- The source publication was checked for known credential-token patterns, private-key blocks, the local database password, and personal absolute paths. No matches remained in the selected publication files. This is a bounded check, not a security audit of the application.
+1. Cleanup only logs. Rapid status changes can allow an older response to overwrite a newer selection. Guarding stale updates and cancellation remain learning tasks, including error and loading updates.
+2. The screen replaces its current batch. It does not yet store or pass the next cursor, append subsequent batches, or trigger requests from scrolling.
+3. Promise<MerchantWindow> describes the expected result but does not validate the JSON at runtime. Response validation is unfinished.
+4. Old rows remain visible while another status loads or when a request fails. Stale-data and empty-state behavior need further review.
+5. Component test exercises are stale: app.test.tsx expects a heading that is no longer rendered; MerchantList.test.tsx still passes searchTerm instead of the required status and contains a placeholder assertion. Unused imports and the unfinished RefreshButton are additional type/lint review items.
+6. The source proxy target remains http://127.0.01:18080; canonicalizing it to http://127.0.0.1:18080 and verifying it is a pending configuration exercise.
+7. Custom hooks, further React hooks, integration tests, accessibility review and performance measurements remain future lessons.
+
+## Publication verification
+
+- Selected frontend source, assets, configurations, tests and practice files were copied and compared byte-for-byte with the learner's current files.
+- Application code was not edited to prepare the publication. Repository documentation was updated to describe this checkpoint.
+- No frontend tests, production build or fresh-checkout application run were executed for this publication. A passing build or suite is not claimed.
+- Selected publication files were scanned for credential patterns, private-key blocks, personal absolute paths and personal contact strings. No matches were found. This is a bounded publication check, not a security audit.
+- Recordings, local editor settings, personal study instructions, credentials, dependency folders and generated output are excluded.
+
+## Earlier backend checks — 23 November 2026, not rerun
+
+- Java and test sources compiled with release target 21 on the locally installed JDK 25.
+- The default Maven suite reported 44 tests, 10 errors and 13 skipped. Errors were in Part4BoundaryTest, where JPA/Hibernate initialization encountered a mocked DataSource without a real JDBC connection.
+- Live PostgreSQL and Kafka suites were not enabled.
+- A read-only local merchant scroll request returned HTTP 200 with 50 merchants and a next cursor during that earlier publication.
+
+The [23 November checkpoint](docs/checkpoints/2026-11-23.md) is retained as historical context. Its frontend limitations describe that earlier version, not the current source.

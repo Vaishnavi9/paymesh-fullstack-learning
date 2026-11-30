@@ -1,4 +1,12 @@
-# React + TypeScript + Vite
+# PayMesh frontend learning checkpoint
+
+The current screen loads merchant data, switches between ACTIVE and PAUSED,
+supports manual reload, and renders loading, error, empty and table states.
+It is practice code with unfinished exercises; it is not a completed production
+implementation. See [`../CHECKPOINT.md`](../CHECKPOINT.md) for verified observations,
+known test mismatches, and the remaining request-cleanup work.
+
+## Original React + TypeScript + Vite setup notes
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
@@ -73,3 +81,16 @@ export default defineConfig([
 ])
 
 ```
+
+## PayMesh quality practice
+
+See `tests/README.md` for the unit/component/end-to-end boundaries and commands.
+Run `npm run check` for types, app lint, tests and production build; run
+`npm run test:coverage` for `coverage/index.html`. The broader `npm run lint`
+includes the scratch learning file and currently reports its unused variables.
+
+Use Chrome Network to inspect the actual URL, status and body. Use Chrome
+Performance for main-thread/browser timing and React DevTools Profiler for React
+rendering when that extension is available. These tools answer different
+questions from coverage. No new browser extension or frontend OpenTelemetry
+instrumentation has been installed by this setup.

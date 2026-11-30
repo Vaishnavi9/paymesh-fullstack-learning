@@ -1,4 +1,4 @@
-export type Merchnat = {
+export type Merchant = {
   merchantId: string;
   merchantCode: string;
   displayName: string;
@@ -14,3 +14,5 @@ export type MerchantWindow = {
     merchantId: string;
   } | null;
 };
+
+export type MerchantStatus = "ACTIVE" | "PAUSED";
