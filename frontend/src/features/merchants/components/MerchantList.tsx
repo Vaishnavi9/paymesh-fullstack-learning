@@ -15,6 +15,7 @@ export function MerchantList(props: MerchantListProps) {
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
+    let isCurrent = false;
     console.log("Effect ran for: ", props.status);
     async function loadMerchants() {
       console.log(props.status);
@@ -23,9 +24,14 @@ export function MerchantList(props: MerchantListProps) {
       try {
         console.log("Before request");
         const result = await fetchMerchants(props.status);
+        if (props.status === "ACTIVE") {
+          await new Promise<void>((resolve) => setTimeout(resolve, 3000));
+        }
         console.log("Response received");
-        setMerchants(result.items);
-        setHasLoaded(true);
+        if (isCurrent) {
+          setMerchants(result.items);
+          setHasLoaded(true);
+        }
       } catch {
         setError("Could not load merchants. Please try again.");
       } finally {
@@ -35,6 +41,7 @@ export function MerchantList(props: MerchantListProps) {
     loadMerchants();
     console.log("Effect continues");
     return () => {
+      isCurrent = true;
       console.log("Cleanup for: ", props.status);
     };
   }, [props.status, reloadCount]);

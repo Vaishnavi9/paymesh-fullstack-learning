@@ -16,3 +16,13 @@ export type MerchantWindow = {
 };
 
 export type MerchantStatus = "ACTIVE" | "PAUSED";
+
+export type MerchantPage = {
+  content: Merchant[];
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+};

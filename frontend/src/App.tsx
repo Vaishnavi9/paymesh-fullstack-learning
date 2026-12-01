@@ -1,20 +1,16 @@
+import { Route, Routes } from "react-router";
 import "./App.css";
-import { useState } from "react";
-import { MerchantList } from "./features/merchants/components/MerchantList";
-import type { MerchantStatus } from "./features/merchants/types";
+import MerchantPaginationPractice from "../practice/MerchantPaginationPractice";
+import PaymentFormPractice from "../practice/PaymentFormPractice";
 
 function App() {
-  const [selectedStatus, setSelectedStatus] =
-    useState<MerchantStatus>("PAUSED");
   return (
     <div>
-      <MerchantList status={selectedStatus} />
-      <button type="button" onClick={() => setSelectedStatus("ACTIVE")}>
-        Show active merchants
-      </button>
-      <button type="button" onClick={() => setSelectedStatus("PAUSED")}>
-        Show paused merchants
-      </button>
+      <Routes>
+        <Route path="/" element={<MerchantPaginationPractice />} />
+        <Route path="/merchants" element={<MerchantPaginationPractice />} />
+        <Route path="/payments/new" element={<PaymentFormPractice />} />
+      </Routes>
     </div>
   );
 }

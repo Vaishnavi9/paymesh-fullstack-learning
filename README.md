@@ -5,7 +5,7 @@ Hands-on Java/Spring Boot/PostgreSQL and React/TypeScript practice, built one sm
 ## Projects
 
 - [`backend/`](backend/): Spring Boot merchant APIs, JPA mapping, PostgreSQL query practice, and the earlier JDBC payment-acceptance/outbox exercise. Optional SQS and Kafka configuration is retained.
-- [`frontend/`](frontend/): React + TypeScript merchant loading with ACTIVE/PAUSED selection, automatic requests through an effect, manual reload, loading/error/empty states, and a styled table. The API helper accepts a cursor; appending subsequent windows in the UI is still a future exercise.
+- [`frontend/`](frontend/): React + TypeScript learning checkpoints for numbered merchant pagination, React Router and a typed Material UI payment form. Earlier merchant loading and hook exercises remain available in the source.
 - [`backend/practice-db/payment-gateway/`](backend/practice-db/payment-gateway/): SQL schema and fictional seed data, including 10,000 additional merchants.
 - [`backend/diagrams/`](backend/diagrams/): schema and persistence-context study diagrams. Some lesson notes describe earlier checkpoints; use the current Java source and the endpoint contract below for current behavior.
 
@@ -64,9 +64,9 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. With the merchant backend running, the screen requests PAUSED merchants initially. Changing ACTIVE/PAUSED triggers another request. The Load merchants button increments a reload counter so the same effect can fetch again without changing the status. A load replaces the currently displayed batch.
+Open the URL printed by Vite. `/` and `/merchants` display numbered pagination, initially requesting ACTIVE merchants with page 0 and size 3. Previous, Next, Last and page-size controls update the request. `/payments/new` displays the Material UI payment form; Check inputs performs browser validation, and Clear form resets the draft. This rebuilt form does not submit a payment yet.
 
-This is the learner's source checkpoint, including unfinished exercises and diagnostic console messages. Effect cleanup currently only logs; it does not cancel or ignore outdated requests. Some component tests still describe earlier versions of the screen. See [`CHECKPOINT.md`](CHECKPOINT.md) before relying on the build or test commands.
+This is the learner's source checkpoint, including unfinished exercises and diagnostic console messages. The numbered-pagination effect ignores outdated results, but the older MerchantList exercise has an inverted cleanup guard. Some component tests still describe earlier versions of the screen. The backend was not updated in this frontend checkpoint, and a fresh-checkout end-to-end run is not claimed. See [`CHECKPOINT.md`](CHECKPOINT.md) for known issues and checks.
 
 Configuration responsibilities:
 

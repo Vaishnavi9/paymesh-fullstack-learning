@@ -1,10 +1,15 @@
 # PayMesh frontend learning checkpoint
 
-The current screen loads merchant data, switches between ACTIVE and PAUSED,
-supports manual reload, and renders loading, error, empty and table states.
-It is practice code with unfinished exercises; it is not a completed production
-implementation. See [`../CHECKPOINT.md`](../CHECKPOINT.md) for verified observations,
-known test mismatches, and the remaining request-cleanup work.
+The current routes are `/` and `/merchants` for numbered merchant pagination,
+and `/payments/new` for a typed Material UI payment form. The form checks required
+fields, UUID format, reference length and positive whole-number minor units.
+Its Check inputs button performs local validation only; submission and a payment
+list are the next exercises. A previously written POST helper is included but
+is not connected to the rebuilt form.
+
+This is practice code with unfinished exercises. See
+[`../CHECKPOINT.md`](../CHECKPOINT.md) for the focused checks that pass,
+the existing project-wide type errors, and limitations in earlier exercises.
 
 ## Original React + TypeScript + Vite setup notes
 
